@@ -1,0 +1,53 @@
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-01
+  namespace: example
+spec:
+  name: hello-01
+  suspend: false
+---
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-02
+  namespace: example
+spec:
+  name: hello-02
+  suspend: false
+---
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-03
+  namespace: example
+spec:
+  name: hello-03
+  suspend: false
+---
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-04
+  namespace: example
+spec:
+  name: hello-04
+  suspend: true
+---
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-05
+  namespace: example
+spec:
+  name: hello-05
+  suspend: false
+---
+apiVersion: app.operator.ai/v1
+kind: OperatorManager
+metadata:
+  name: operator-manager-06
+  namespace: example
+spec:
+  name: hello-06
+  suspend: false

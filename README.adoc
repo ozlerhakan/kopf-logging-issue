@@ -1,0 +1,91 @@
+= README
+
+To reproduce the logging issue that causes the operator to hang during testing.
+
+----
+$ uv venv --python 3.14
+$ uv pip install --group test .
+$ uv pip install pytest-dotenv
+$ kubectl apply -f crd.yaml
+$ kubectl apply -f samples.yaml
+$ pytest
+platform darwin -- Python 3.14.2, pytest-9.0.1, pluggy-1.6.0
+rootdir: /Users/hozler/Development/kopf-example-logging-issue
+configfile: pyproject.toml
+plugins: mock-3.15.1, dotenv-0.5.2, cov-7.0.0
+collected 1 item
+
+tests/test_a.py F                                                                                                                                                                  [100%]
+======================================================================================== FAILURES 
+_________________________________________________________________________________ test_operator_logging 
+
+    def test_operator_logging():
+        settings = kopf.OperatorSettings()
+        settings.watching.server_timeout = 10
+
+>       with kopf.testing.KopfRunner(
+            ["run", "--all-namespaces", operator_py],
+            timeout=300,
+            settings=settings,
+        ) as runner:
+
+tests/test_a.py:106:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <kopf._kits.runner.KopfRunner object at 0x10946e510>, exc_type = None, exc_val = None, exc_tb = None
+
+    def __exit__(
+            self,
+            exc_type: type[BaseException] | None,
+            exc_val: BaseException | None,
+            exc_tb: types.TracebackType | None,
+    ) -> Literal[False]:
+
+        # When the `with` block ends, shut down the parallel thread & loop
+        # by cancelling all the tasks. Do not wait for the tasks to finish,
+        # but instead wait for the thread+loop (CLI command) to finish.
+        self._stop.set()
+        self._thread.join(timeout=self.timeout)
+
+        # If the thread is not finished, it is a bigger problem than exceptions.
+        if self._thread.is_alive():
+>           raise Exception("The operator didn't stop, still running.")
+E           Exception: The operator didn't stop, still running.
+
+.venv/lib/python3.14/site-packages/kopf/_kits/runner.py:100: Exception
+----------------------------------------------------------------------------------- Captured log call ------------------------------------------------------------------------------------
+WARNING  kopf._core.reactor.running:running.py:358 OS signals are ignored: running not in the main thread.
+INFO     kopf.activities.startup:execution.py:361 Activity 'configure' succeeded.
+INFO     kopf._core.engines.activities:activities.py:85 Initial authentication has been initiated.
+INFO     kopf.activities.authentication:execution.py:361 Activity 'client-setup' succeeded.
+INFO     kopf._core.engines.activities:activities.py:97 Initial authentication has finished.
+INFO     kopf.objects:main.py:14  - {'name': 'hello-04', 'suspend': True}
+INFO     kopf.objects:main.py:20  - ce781901-c495-4099-a16b-ce05a25cc827, operator-manager-01, solr-cloud
+INFO     kopf.objects:main.py:20  - 89c6fa45-f89c-4197-8388-963e4ff732ac, operator-manager-02, solr-cloud
+INFO     kopf.objects:main.py:20  - da002b68-da5d-48b8-beb6-d66790e3c75e, operator-manager-03, solr-cloud
+INFO     kopf.objects:main.py:20  - 93f8cbdf-b7d6-4f7c-81d6-2e2fbe4e3531, operator-manager-05, solr-cloud
+INFO     kopf.objects:main.py:20  - 0337a7fc-8f88-4cdc-b1d8-5d9d731e57a7, operator-manager-06, solr-cloud
+INFO     kopf.objects:main.py:15 hey handler
+INFO     kopf.objects:main.py:21 hey timer
+================================================================================ short test summary info =================================================================================
+FAILED tests/test_a.py::test_operator_logging - Exception: The operator didn't stop, still running.
+============================================================================= 1 failed in 411.56s (0:06:51) ==============================================================================
+^CException ignored on threading shutdown:
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1577, in _shutdown
+    atexit_call()
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1548, in <lambda>
+    _threading_atexits.append(lambda: func(*arg, **kwargs))
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 31, in _python_exit
+    t.join()
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1133, in join
+    self._os_thread_handle.join(timeout)
+KeyboardInterrupt:
+^CException ignored in atexit callback <function shutdown at 0x10674bab0>:
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/logging/__init__.py", line 2254, in shutdown
+    h.release()
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/logging/__init__.py", line 980, in release
+    self.lock.release()
+RuntimeError: cannot release un-acquired lock
+----
