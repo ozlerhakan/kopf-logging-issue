@@ -6,6 +6,7 @@ To reproduce the logging issue that causes the operator to hang during testing.
 $ uv venv --python 3.14
 $ uv pip install --group test .
 $ uv pip install pytest-dotenv
+$ kubectl create namespace example
 $ kubectl apply -f crd.yaml
 $ kubectl apply -f samples.yaml
 $ pytest
@@ -16,8 +17,8 @@ plugins: mock-3.15.1, dotenv-0.5.2, cov-7.0.0
 collected 1 item
 
 tests/test_a.py F                                                                                                                                                                  [100%]
-======================================================================================== FAILURES 
-_________________________________________________________________________________ test_operator_logging 
+======================================================================================== FAILURES
+_________________________________________________________________________________ test_operator_logging
 
     def test_operator_logging():
         settings = kopf.OperatorSettings()
@@ -60,11 +61,11 @@ INFO     kopf._core.engines.activities:activities.py:85 Initial authentication h
 INFO     kopf.activities.authentication:execution.py:361 Activity 'client-setup' succeeded.
 INFO     kopf._core.engines.activities:activities.py:97 Initial authentication has finished.
 INFO     kopf.objects:main.py:14  - {'name': 'hello-04', 'suspend': True}
-INFO     kopf.objects:main.py:20  - ce781901-c495-4099-a16b-ce05a25cc827, operator-manager-01, solr-cloud
-INFO     kopf.objects:main.py:20  - 89c6fa45-f89c-4197-8388-963e4ff732ac, operator-manager-02, solr-cloud
-INFO     kopf.objects:main.py:20  - da002b68-da5d-48b8-beb6-d66790e3c75e, operator-manager-03, solr-cloud
-INFO     kopf.objects:main.py:20  - 93f8cbdf-b7d6-4f7c-81d6-2e2fbe4e3531, operator-manager-05, solr-cloud
-INFO     kopf.objects:main.py:20  - 0337a7fc-8f88-4cdc-b1d8-5d9d731e57a7, operator-manager-06, solr-cloud
+INFO     kopf.objects:main.py:20  - ce781901-c495-4099-a16b-ce05a25cc827, operator-manager-01, example
+INFO     kopf.objects:main.py:20  - 89c6fa45-f89c-4197-8388-963e4ff732ac, operator-manager-02, example
+INFO     kopf.objects:main.py:20  - da002b68-da5d-48b8-beb6-d66790e3c75e, operator-manager-03, example
+INFO     kopf.objects:main.py:20  - 93f8cbdf-b7d6-4f7c-81d6-2e2fbe4e3531, operator-manager-05, example
+INFO     kopf.objects:main.py:20  - 0337a7fc-8f88-4cdc-b1d8-5d9d731e57a7, operator-manager-06, example
 INFO     kopf.objects:main.py:15 hey handler
 INFO     kopf.objects:main.py:21 hey timer
 ================================================================================ short test summary info =================================================================================
